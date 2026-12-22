@@ -90,6 +90,13 @@ function App() {
   const [editReady, setEditReady] = useState(false)
 
   const proyectosCliente = useMemo(() => proyectos.rows.filter(p => p.cliente_id === selectedCliente), [proyectos.rows, selectedCliente])
+  // Si la lista guardada no trae proyectos de este cliente, se vuelve a pedir una vez (puede ser una copia vieja).
+  const reintentados = useRef(new Set<string>())
+  useEffect(() => {
+    if (!selectedCliente || proyectos.loading || proyectosCliente.length || reintentados.current.has(selectedCliente)) return
+    reintentados.current.add(selectedCliente)
+    void reloadProyectos(true)
+  }, [selectedCliente, proyectos.loading, proyectosCliente.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const proyecto = proyectos.rows.find(p => p.ID === selectedProyecto)
   const moneda = proyecto?.moneda || editDetail?.moneda || monedas.base
   const catalogsLoading = clientes.loading || proyectos.loading || abogados.loading || categorias.loading
