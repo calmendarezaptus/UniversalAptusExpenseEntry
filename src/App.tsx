@@ -27,6 +27,7 @@ import {
   type Expense, type ExpenseTipo, type PagadoPor,
 } from '@/lib/expense'
 import { MenuButton } from '@/components/MenuButton'
+import { impuestoDespacho, usePerfil } from '@/lib/perfil'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
 type Loadable<T> = { rows: T[]; loading: boolean; error: string }
@@ -45,6 +46,8 @@ function useCatalog<T>(org: string | null, loader: (org: string, force?: boolean
 }
 
 function App() {
+  // Nombre del impuesto del despacho (IVA, ITBIS…) desde su perfil; los textos lo leen con impuestoDespacho().
+  usePerfil()
   const [theme, setTheme] = useTheme()
   const [editId] = useState(() => new URLSearchParams(window.location.search).get('gasto_id'))
   const [organizationId, setOrganizationId] = useState<string | null>(null)
@@ -324,8 +327,8 @@ function App() {
               </div>
               <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 flex-1">
                 {([
-                  { key: 'gasto', label: 'Gasto', hint: 'Con IVA', Icon: Receipt },
-                  { key: 'reembolso', label: 'Reembolso', hint: 'Sin IVA', Icon: RotateCcw },
+                  { key: 'gasto', label: 'Gasto', hint: `Con ${impuestoDespacho()}`, Icon: Receipt },
+                  { key: 'reembolso', label: 'Reembolso', hint: `Sin ${impuestoDespacho()}`, Icon: RotateCcw },
                 ] as const).map(({ key, label, hint, Icon }) => (
                   <button key={key} type="button" onClick={() => { tipoTouched.current = true; setTipo(key) }}
                     className={cn('min-w-0 flex-1 flex flex-col items-center justify-center gap-1.5 px-1 py-2 text-[11px] sm:text-xs font-semibold rounded-md transition-all',
@@ -379,7 +382,7 @@ function App() {
               <div>
                 <p className="text-xs font-semibold text-white/90 mb-1">Impuesto</p>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-bold text-white">{tipo === 'gasto' ? 'Con IVA' : 'Sin IVA'}</span>
+                  <span className="text-2xl font-bold text-white">{tipo === 'gasto' ? 'Con' : 'Sin'} {impuestoDespacho()}</span>
                 </div>
                 <p className="text-[11px] text-white/80">{tipo === 'gasto' ? 'Genera CFDI' : 'Pago a cuenta del cliente, sin CFDI'}</p>
               </div>
@@ -398,7 +401,7 @@ function App() {
               </div>
               <ul className="space-y-2 text-xs text-slate-600">
                 <li className="flex gap-2"><span className="text-theme-text font-bold">•</span>El gasto se guarda en la moneda del proyecto ({moneda}).</li>
-                <li className="flex gap-2"><span className="text-theme-text font-bold">•</span><span><b>Gasto</b>: lleva IVA y genera CFDI. <b>Reembolso</b>: pago a cuenta del cliente, sin IVA.</span></li>
+                <li className="flex gap-2"><span className="text-theme-text font-bold">•</span><span><b>Gasto</b>: lleva {impuestoDespacho()}{impuestoDespacho() === 'IVA' ? ' y genera CFDI' : ''}. <b>Reembolso</b>: pago a cuenta del cliente, sin {impuestoDespacho()}.</span></li>
                 <li className="flex gap-2"><span className="text-theme-text font-bold">•</span><span>Queda como <b>capturado</b> y entra a una Prebill después de liberarse.</span></li>
               </ul>
               {editDetail && (
