@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 import { CALENDAR_URL } from '@/lib/api'
 import { cardCls, gradientBtnCls, labelCls, sectionIconCls, sectionTitleCls, useTheme } from '@/lib/ui'
 import { loadAbogados, loadCategorias, loadClientes, loadProyectos, type Abogado, type Categoria, type Cliente, type Proyecto } from '@/lib/catalogs'
+import { useMonedas } from '@/lib/monedas'
 import {
   buildExpense, formatAmount, getExpense, lockReason, PAGADO_POR_LABEL, saveExpense,
   type Expense, type ExpenseTipo, type PagadoPor,
@@ -47,6 +48,7 @@ function App() {
   const [theme, setTheme] = useTheme()
   const [editId] = useState(() => new URLSearchParams(window.location.search).get('gasto_id'))
   const [organizationId, setOrganizationId] = useState<string | null>(null)
+  const monedas = useMonedas(organizationId)
   const [statusModal, setStatusModal] = useState<Modal>({ isOpen: false, type: 'info', title: '', message: '' })
 
   useEffect(() => {
@@ -86,7 +88,7 @@ function App() {
 
   const proyectosCliente = useMemo(() => proyectos.rows.filter(p => p.cliente_id === selectedCliente), [proyectos.rows, selectedCliente])
   const proyecto = proyectos.rows.find(p => p.ID === selectedProyecto)
-  const moneda = proyecto?.moneda || editDetail?.moneda || 'MXN'
+  const moneda = proyecto?.moneda || editDetail?.moneda || monedas.base
   const catalogsLoading = clientes.loading || proyectos.loading || abogados.loading || categorias.loading
 
   // La categoría propone el tipo (gasto / reembolso) mientras el usuario no lo haya elegido a mano.
